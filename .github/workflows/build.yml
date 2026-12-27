@@ -41,9 +41,7 @@ jobs:
           flutter create --platforms=android --org com.flix .
           rm -rf test
           flutter pub get
-          flutter build apk --release
-          --dart-define=SUPABASE_URL=https://bbomsudweypympaulmle.supabase.co
-          --dart-define=SUPABASE_KEY=sb_publishable_xEzkKLQ7CSwMleHDfme9_g_IASBGiFJ
+          flutter build apk --release --dart-define=SUPABASE_URL=https://bbomsudweypympaulmle.supabase.co --dart-define=SUPABASE_KEY=sb_publishable_xEzkKLQ7CSwMleHDfme9_g_IASBGiFJ
       - uses: actions/upload-artifact@v6
         with:
           name: mcpack-apk
