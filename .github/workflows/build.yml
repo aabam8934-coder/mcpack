@@ -34,7 +34,7 @@ jobs:
               repositories.configureEach(swap)
           }
           EOF
-      - run: unzip -o mcpack-stage1.zip
+      - run: unzip -o mcpack-stage2.zip
       - working-directory: mcpack
         run: |
           flutter create --platforms=android --org com.yourname .
