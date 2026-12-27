@@ -37,7 +37,7 @@ jobs:
       - run: unzip -o mcpack-stage2.zip
       - working-directory: mcpack
         run: |
-          flutter create --platforms=android --org com.yourname .
+          flutter create --platforms=android --org com.flix .
           rm -rf test
           flutter pub get
           flutter build apk --release
