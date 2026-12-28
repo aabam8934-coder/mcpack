@@ -1,5 +1,11 @@
 name: Build APK
 on: workflow_dispatch
+permissions:
+  contents: write
+env:
+  SUPABASE_URL: https://bbomsudweypympaulmle.supabase.co
+  SUPABASE_KEY: sb_publishable_xEzkKLQ7CSwMleHDfme9_g_IASBGiFJ
+  ANDROID_USER_HOME: /home/runner/.android
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -35,14 +41,26 @@ jobs:
               tasks.configureEach { t -> if (t.name.startsWith('lintVital')) t.enabled = false }
           }
           EOF
+      - name: Use my signing key
+        env:
+          KEY: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          test -n "$KEY" || { echo "Add the KEYSTORE_B64 secret first"; exit 1; }
+          mkdir -p "$ANDROID_USER_HOME"
+          echo "$KEY" | base64 -d > "$ANDROID_USER_HOME/debug.keystore"
       - run: unzip -o mcpack-supabase.zip
       - working-directory: mcpack
         run: |
-          flutter create --platforms=android --org com.flix .
+          flutter create --platforms=android --org com.flix --project-name mcpack .
           rm -rf test
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>\n    <application|' android/app/src/main/AndroidManifest.xml
           flutter pub get
-          flutter build apk --release --dart-define=SUPABASE_URL=https://bbomsudweypympaulmle.supabase.co --dart-define=SUPABASE_KEY=sb_publishable_xEzkKLQ7CSwMleHDfme9_g_IASBGiFJ
+          flutter build apk --release --build-number=$((1000 + GITHUB_RUN_NUMBER)) --dart-define=BUILD=$((1000 + GITHUB_RUN_NUMBER)) --dart-define=SUPABASE_URL=$SUPABASE_URL --dart-define=SUPABASE_KEY=$SUPABASE_KEY
       - uses: actions/upload-artifact@v6
         with:
           name: mcpack-apk
           path: mcpack/build/app/outputs/flutter-apk/app-release.apk
+      - name: Publish the update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "build-$((1000 + GITHUB_RUN_NUMBER))" mcpack/build/app/outputs/flutter-apk/app-release.apk --title "MCPACK update" --notes "New version" --latest
