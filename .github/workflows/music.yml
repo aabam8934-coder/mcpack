@@ -1,1 +1,32 @@
-
+name: Build Music APK
+on: workflow_dispatch
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: https://bbomsudweypympaulmle.supabase.co
+      SUPABASE_KEY: sb_publishable_xEzkKLQ7CSwMleHDfme9_g_IASBGiFJ
+      KEYSTORE_FILE: ${{ github.workspace }}/flix.keystore
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip the project
+        run: unzip -o FLIX-Music.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Use my signing key
+        env:
+          KEY: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          test -n "$KEY" || { echo "Add the KEYSTORE_B64 secret first"; exit 1; }
+          echo "$KEY" | base64 -d > "$KEYSTORE_FILE"
+      - name: Build
+        run: gradle assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flix-music-apk
+          path: app/build/outputs/apk/release/app-release.apk
