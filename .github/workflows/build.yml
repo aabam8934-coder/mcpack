@@ -3,7 +3,7 @@ on: workflow_dispatch
 permissions:
   contents: write
 env:
-  SUPABASE_URL: https://bbomsudweypympaulmle.supabase.co
+  SUPABASE_URL: https://YOUR-PROJECT-REF.supabase.co/functions/v1/restream-link
   SUPABASE_KEY: sb_publishable_xEzkKLQ7CSwMleHDfme9_g_IASBGiFJ
   ANDROID_USER_HOME: /home/runner/.android
 jobs:
